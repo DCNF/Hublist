@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Hubs>
+  <Hub Address="dchub://shared.example:411" Name="Shared Internal" Description="Internal desc" Users="11" Encoding="CP1252" Status="Online" />
+  <Hub Address="dchub://gone.example:411" Name="Gone Hub" Description="Offline for long" Encoding="UTF-8" Status="Offline" />
+  <Hub Address="dchub://piter-like.example:411" Name="Pasha" Description="Verlihub" Encoding="CP1251" Status="Online" Failover="dchub://piter-like.example:411" />
+</Hubs>

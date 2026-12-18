@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Hubs>
+  <Hub Address="dchub://shared.example" Name="Shared A" Description="Desc A" Users="10" Country="France" Shared="2048" Encoding="CP1252" Software="Verlihub" Status="Online" Failover="dchub://backup.example:411" />
+  <Hub Address="dchub://nmdc-one.example:411" Name="NMDC Hub" Description="Same" Encoding="CP1251" Status="Online" />
+  <Hub Address="adcs://adc.example:9111/?kp=SHA256/AbCdEf" Name="ADC Hub" Description="TLS hub" Users="5" Status="Online" />
+  <Hub Address="dchub://bad-encoding.example:411" Name="UTF16" Encoding="UTF-16" Status="Online" />
+  <Hub Address="dchub://invalid.example:abc" Name="Broken" Encoding="UTF-8" Status="Online" />
+  <Hub Address="dchub://decimal.example:411" Name="Decimal" Shared="8465395216460.000000" Users="8" Encoding="UTF-8" Status="Online" />
+  <Hub Address="nmdc://noport.example" Name="NoPort" Encoding="UTF-8" Status="Online" />
+  <Hub Address="dchub://offline-only.example:411" Name="Offline Only" Description="offline" Encoding="UTF-8" Status="Offline" />
+</Hubs>

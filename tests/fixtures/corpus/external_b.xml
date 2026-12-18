@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Hubs>
+  <Hub Address="dchub://shared.example:411" Name="Shared B" Description="Desc B" Users="20" Encoding="CP1252" Status="Online" />
+  <Hub Address="dchub://backup.example:411" Name="Backup" Description="Backup hub" Users="3" Encoding="UTF-8" Status="Online" />
+  <Hub Address="dchub://nmdc-two.example:411" Name="NMDC Hub" Description="Same" Encoding="CP1251" Status="Online" />
+  <Hub Address="dchub://transitive-b.example:411" Name="Trans B" Description="TB" Encoding="UTF-8" Status="Online" Failover="dchub://transitive-c.example:411" />
+  <Hub Address="dchub://transitive-c.example:411" Name="Trans C" Description="TC" Encoding="UTF-8" Status="Online" />
+</Hubs>

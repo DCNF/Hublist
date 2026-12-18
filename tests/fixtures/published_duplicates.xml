@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Hubs>
+  <Hub Address="dchub://doctorjulia.pwiam.com:2020" Name="= =  Doctor&amp;Julia HuB&lt;&gt;Witamy&lt;&gt;Welcome&lt;&gt;" Description="Welcome!" Users="168" Country="Poland" Shared="218278577905643" Minshare="0" Minslots="0" Maxhubs="0" Maxusers="1000" Reliability="98.96" Rating="0%" Encoding="CP1250" Software="Verlihub" Status="Online" Failover="dchub://doctorjulia.hopto.org:2020" />
+  <Hub Address="dchub://doctorjulia.pwiam.com:2020" Name="DC_Admin_Arena" Status="Online" />
+  <Hub Address="dchub://doctorjulia.pwiam.com:2020" Name="DC_Admin_Arena" Status="Online" />
+  <Hub Address="dchub://doctorjulia.pwiam.com:2020" Name="DC_Admin_Arena" Status="Online" />
+  <Hub Address="dchub://doctorjulia.pwiam.com:2020" Name="DC_Admin_Arena" Status="Online" />
+  <Hub Address="dchub://piter.feardc.net:411" Name="Pasha Hub" Description="Verlihub Administrator Zone" Encoding="CP1251" Status="Online" Failover="dchub://piter.feardc.net:411" />
+  <Hub Address="dchub://piter.feardc.net:411" Name="Pasha Hub" Status="Online" />
+  <Hub Address="dchub://piter.feardc.net:411" Name="Pasha Hub" Status="Online" />
+</Hubs>

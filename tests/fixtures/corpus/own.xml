@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Hubs>
+  <Hub Address="dchub://own.example:411" Name="Own Hub" Description="Owned hub" Users="42" Shared="1099511627776" Encoding="UTF-8" Status="Online" />
+  <Hub Address="adcs://own-adc.example:9111/?kp=SHA256/OwnKey" Name="Own ADC" Description="Own ADC hub" Users="7" Status="Online" />
+</Hubs>

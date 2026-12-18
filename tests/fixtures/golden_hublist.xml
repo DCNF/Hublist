@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<Hublist Name="The DCNF Hublist" Address="https://dcnf.github.io/Hublist/" Generated="2026-12-18 12:00:00">
+  <Hubs>
+    <Columns>
+      <Column Name="Address" Type="string" />
+      <Column Name="Name" Type="string" />
+      <Column Name="Description" Type="string" />
+      <Column Name="Users" Type="int" />
+      <Column Name="Country" Type="string" />
+      <Column Name="Shared" Type="bytes" />
+      <Column Name="Minshare" Type="bytes" />
+      <Column Name="Minslots" Type="int" />
+      <Column Name="Maxhubs" Type="int" />
+      <Column Name="Maxusers" Type="int" />
+      <Column Name="Reliability" Type="string" />
+      <Column Name="Rating" Type="string" />
+      <Column Name="Encoding" Type="string" />
+      <Column Name="Software" Type="string" />
+      <Column Name="Website" Type="string" />
+      <Column Name="Email" Type="string" />
+      <Column Name="ASN" Type="string" />
+      <Column Name="Operators" Type="int" />
+      <Column Name="Bots" Type="int" />
+      <Column Name="Infected" Type="int" />
+      <Column Name="Status" Type="string" />
+      <Column Name="Failover" Type="string" />
+    </Columns>
+    <Hub Address="adcs://adc.example:9111/?kp=SHA256/AbCdEf" Name="ADC Hub" Description="TLS hub" Users="5" Encoding="UTF-8" Status="Online" />
+    <Hub Address="adcs://own-adc.example:9111/?kp=SHA256/OwnKey" Name="Own ADC" Description="Own ADC hub" Users="7" Encoding="UTF-8" Status="Online" />
+    <Hub Address="dchub://decimal.example:411" Name="Decimal" Users="8" Shared="8465395216460" Encoding="UTF-8" Status="Online" />
+    <Hub Address="dchub://gone.example:411" Name="Gone Hub" Description="Offline for long" Encoding="UTF-8" Status="Offline" />
+    <Hub Address="dchub://nmdc-one.example:411" Name="NMDC Hub" Description="Same" Encoding="CP1251" Status="Online" />
+    <Hub Address="dchub://offline-only.example:411" Name="Offline Only" Description="offline" Encoding="UTF-8" Status="Offline" />
+    <Hub Address="dchub://own.example:411" Name="Own Hub" Description="Owned hub" Users="42" Shared="1099511627776" Encoding="UTF-8" Status="Online" />
+    <Hub Address="dchub://piter-like.example:411" Name="Pasha" Description="Verlihub" Encoding="CP1251" Status="Online" />
+    <Hub Address="dchub://shared.example:411" Name="Shared Internal" Description="Internal desc" Users="11" Country="France" Shared="2048" Encoding="CP1252" Software="Verlihub" Status="Online" />
+    <Hub Address="dchub://transitive-b.example:411" Name="Trans B" Description="TB" Encoding="UTF-8" Status="Online" />
+    <Hub Address="nmdc://noport.example:411" Name="NoPort" Encoding="UTF-8" Status="Online" />
+  </Hubs>
+</Hublist>
