@@ -1,0 +1,77 @@
+name: Update hub list data
+
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-hublist
+  cancel-in-progress: false
+
+env:
+  DCPING_VERSION: v0.27.0
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Install dcping (DCNF/dcping release, checksum-verified)
+        run: scripts/fetch-dcping.sh "$RUNNER_TEMP/bin/dcping"
+      - name: Regenerate hub list
+        run: >-
+          python3 hublist.py
+          --ping-tool "$RUNNER_TEMP/bin/dcping"
+          --own-file ownDataHublist.xml
+          --internal-file hublist.xml.bz2
+          --max-ping-workers 16
+          --skip-unchanged
+          --verbose
+      - name: Check data sanity against previous commit
+        run: |
+          python3 - <<'PY'
+          import bz2
+          import subprocess
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          def stats(data: bytes) -> tuple[int, int]:
+              payload = bz2.decompress(data) if data.startswith(b"BZh") else data
+              hubs = list(ET.fromstring(payload).iter("Hub"))
+              online = sum(1 for hub in hubs if hub.get("Status") == "Online")
+              return len(hubs), online
+
+          previous = subprocess.run(
+              ["git", "show", "HEAD:hublist.xml.bz2"],
+              check=True,
+              capture_output=True,
+          ).stdout
+          old_total, old_online = stats(previous)
+          new_total, new_online = stats(Path("hublist.xml.bz2").read_bytes())
+          old_ratio = old_online / old_total if old_total else 0.0
+          new_ratio = new_online / new_total if new_total else 0.0
+          print(f"previous: {old_total} hubs ({old_ratio:.1%} online)")
+          print(f"new:      {new_total} hubs ({new_ratio:.1%} online)")
+          if old_total and (new_total < 0.7 * old_total or new_ratio < old_ratio - 0.15):
+              raise SystemExit("sanity check failed: hub count or online ratio collapsed")
+          PY
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- hublist.xml hublist.xml.bz2; then
+            echo "No data change"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hublist.xml hublist.xml.bz2
+          git commit -m "Update hublist data (automated)"
+          git pull --rebase
+          git push
