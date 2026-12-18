@@ -58,8 +58,8 @@ upstream dcping v0.26.0+).
 scripts/fetch-dcping.sh ./dcping
 # DCPING_VERSION selects the release tag (default: v0.27.0)
 
-# Alternative: build from source at a pinned commit
-go install github.com/DCNF/dcping/cmd/dcping@fea00d475f70fd7e2518a2f555bd63fa00b15fed
+# Alternative: install the pinned release from source
+go install github.com/DCNF/dcping/cmd/dcping@v0.27.0
 ```
 
 The script downloads `dcping_<version>_<os>_<arch>.tar.gz` and `checksums.txt` from the
