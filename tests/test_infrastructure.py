@@ -146,39 +146,84 @@ def test_local_source_reads_plain_and_bz2(tmp_path: Path) -> None:
 # --- dcping ------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "stdout",
-    [
-        '<Hub Address="dchub://h:411" Status="Online" />',
-        '\n<Hub Address="dchub://h:411" Status="Online" />\n',
-        'warning: log line\n<Hub Address="dchub://h:411" Status="Online" />',
-    ],
-)
-def test_parse_ping_output_valid(stdout: str) -> None:
-    attributes = parse_ping_output(stdout)
-    assert attributes is not None
-    assert attributes["Address"] == "dchub://h:411"
-    assert attributes["Status"] == "Online"
-
-
-@pytest.mark.parametrize("stdout", ["", "   ", "no xml here", "<Hub"])
-def test_parse_ping_output_invalid(stdout: str) -> None:
-    assert parse_ping_output(stdout) is None
-
-
-def test_parse_ping_output_with_duplicate_keyprint_attributes() -> None:
+def test_parse_ping_output_online_json_maps_attributes() -> None:
     stdout = (
-        '<Hub Name="sublevels &amp; &lt;friends&gt; &#34;hub&#34;" '
-        'Address="nmdcs://thistledown.sublevels.net:411" Status="Online" Users="11" '
-        'KP="SHA256/AAA" KP="SHA256/BBB" KP="SHA256/CCC"></Hub>\n'
+        json.dumps(
+            {
+                "name": "Bounce Heaven",
+                "desc": "Music hub",
+                "addr": ["dchub://h:411", "dchub://backup:411", "dchub://h:411/"],
+                "encoding": "cp1252",
+                "website": "https://h.example",
+                "email": "admin@h.example",
+                "soft": {"name": "FlexHubBeta", "vers": "0.2"},
+                "users": 24,
+                "share": 74179981459622,
+                "kp": ["SHA256/AAA", "SHA256/BBB"],
+            }
+        )
+        + "\n"
     )
     attributes = parse_ping_output(stdout)
     assert attributes is not None
-    assert attributes["Address"] == "nmdcs://thistledown.sublevels.net:411"
-    assert attributes["Name"] == 'sublevels & <friends> "hub"'
-    assert attributes["Status"] == "Online"
-    assert attributes["Users"] == "11"
-    assert attributes["KP"] == "SHA256/AAA"
+    assert attributes["Address"] == "dchub://h:411"
+    assert attributes["Failover"] == "dchub://backup:411"
+    assert attributes["Name"] == "Bounce Heaven"
+    assert attributes["Description"] == "Music hub"
+    assert attributes["Email"] == "admin@h.example"
+    assert attributes["Website"] == "https://h.example"
+    assert attributes["Encoding"] == "cp1252"
+    assert attributes["Software"] == "FlexHubBeta"
+    assert attributes["Users"] == "24"
+    assert attributes["Shared"] == "74179981459622"
+    # Online hubs have no status field in dcping JSON output.
+    assert attributes["Status"] == "online"
+    assert "KP" not in attributes
+
+
+def test_parse_ping_output_skips_prefix_failover_candidates() -> None:
+    payload = {"addr": ["dchub://h:411", "dchub://h:411/", "nmdcs://h:411"], "users": 1}
+    attributes = parse_ping_output(json.dumps(payload))
+    assert attributes is not None
+    assert attributes["Failover"] == "nmdcs://h:411"
+
+
+def test_parse_ping_output_offline_and_error_json() -> None:
+    offline = parse_ping_output('{"addr": ["dchub://h:411"], "status": "offline"}')
+    assert offline == {"Address": "dchub://h:411", "Status": "offline"}
+
+    error = parse_ping_output(
+        '{"name": "Luadch", "addr": ["adc://h:7777"], "users": 0, '
+        '"status": "error", "errcode": 226}'
+    )
+    assert error is not None
+    assert error["Name"] == "Luadch"
+    assert error["Address"] == "adc://h:7777"
+    assert error["Users"] == "0"
+    assert error["Status"] == "error"
+    assert error["ErrCode"] == "226"
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    [
+        '{"addr": ["dchub://h:411"], "users": 3}\n',
+        '\n{"addr": ["dchub://h:411"], "users": 3}\n',
+        'warning: log line\n{"addr": ["dchub://h:411"], "users": 3}\n',
+    ],
+)
+def test_parse_ping_output_tolerates_json_wrapped_in_lines(stdout: str) -> None:
+    attributes = parse_ping_output(stdout)
+    assert attributes is not None
+    assert attributes["Address"] == "dchub://h:411"
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    ["", "   ", "no json here", "{broken", "{}", '{"other": 1}', "[1, 2]"],
+)
+def test_parse_ping_output_invalid(stdout: str) -> None:
+    assert parse_ping_output(stdout) is None
 
 
 def make_dc_hub(address: str = "dchub://h:411", encoding: str = "CP1252") -> Hub:
@@ -197,7 +242,7 @@ def test_dcping_command_for_dc_hub() -> None:
         "/usr/bin/dcping",
         "ping",
         "dchub://h:411",
-        "--out=xml-line",
+        "--out=json",
         "--hubs=2",
         "--slots=6",
         "--share=324882100000",
@@ -227,15 +272,15 @@ if log_path:
         handle.write(json.dumps(sys.argv[1:]) + "\\n")
 
 if mode == "online":
-    print('<Hub Address="dchub://h:411" Name="Hub" Status="Online" Users="3" />')
+    print(json.dumps({"name": "Hub", "addr": ["dchub://h:411"], "users": 3}))
 elif mode == "offline":
-    print('<Hub Address="dchub://h:411" Status="Offline" />')
+    print(json.dumps({"addr": ["dchub://h:411"], "status": "offline"}))
     sys.exit(1)
 elif mode == "error226":
-    print('<Hub Address="dchub://h:411" Status="Error" ErrCode="226" />')
+    print(json.dumps({"addr": ["dchub://h:411"], "status": "error", "errcode": 226}))
     sys.exit(2)
 elif mode == "garbage":
-    print("not xml")
+    print("not json")
     sys.exit(1)
 elif mode == "empty":
     sys.exit(1)
@@ -262,13 +307,15 @@ def test_dcping_service_online(
     outcome = service.ping(make_dc_hub(), timeout=5)
     assert outcome.returncode == 0
     assert outcome.attributes is not None
-    assert outcome.attributes["Status"] == "Online"
+    assert outcome.attributes["Status"] == "online"
+    assert outcome.attributes["Name"] == "Hub"
     recorded = json.loads(log_path.read_text(encoding="utf-8").strip())
     assert recorded[0] == "ping"
+    assert "--out=json" in recorded
     assert "--name=DCNF-Hublist-beef" in recorded
 
 
-def test_dcping_service_offline_xml_exit_code_one(
+def test_dcping_service_offline_json_exit_code_one(
     fake_dcping: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("FAKE_DCPING_MODE", "offline")
@@ -276,7 +323,7 @@ def test_dcping_service_offline_xml_exit_code_one(
     outcome = service.ping(make_dc_hub(), timeout=5)
     assert outcome.returncode == 1
     assert outcome.attributes is not None
-    assert outcome.attributes["Status"] == "Offline"
+    assert outcome.attributes["Status"] == "offline"
 
 
 def test_dcping_service_error_226_exit_code_two(
@@ -287,7 +334,7 @@ def test_dcping_service_error_226_exit_code_two(
     outcome = service.ping(make_dc_hub(), timeout=5)
     assert outcome.returncode == 2
     assert outcome.attributes is not None
-    assert outcome.attributes["Status"] == "Error"
+    assert outcome.attributes["Status"] == "error"
     assert outcome.attributes["ErrCode"] == "226"
 
 

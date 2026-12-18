@@ -9,7 +9,7 @@ static site: **[The DCNF Hublist](https://dcnf.github.io/Hublist/)**.
   published `internal` list, `external` lists and optional local files)
 - **Smart deduplication**: merges duplicate hubs by address, failover addresses and (for NMDC/DCHUB
   hubs) matching name/description/encoding — transitively, with a deterministic merge order
-- **Hub verification** (optional): pings hubs with the [DCPing tool](https://github.com/direct-connect/go-dcpp)
+- **Hub verification** (optional): pings hubs with the [DCPing tool](https://github.com/DCNF/dcping)
   and keeps their live metadata
 - **Retention policy**: offline hubs are removed only when they were already offline in the previous
   list *and* no external/own source still references them (by address or failover)
@@ -142,16 +142,22 @@ encoding is used only when it is a supported label after canonicalization (`CP 1
 wins; an unknown label such as `UTF8MB4` is ignored and the aggregated encoding is kept). Attributes
 dcping does not report (for example `Country`, `ASN`, `Minshare`) keep their aggregated value.
 
-`dcping` writes the hub XML to stdout regardless of the outcome and uses its exit code only as a
-summary (`0` all online, `2` protocol-level hub error, `1` offline/transport failure), so stdout is
-parsed first and the exit code is only used as a fallback:
+`dcping ping --out=json` prints one JSON object per address regardless of the outcome: `status` is
+omitted for online hubs and is `"offline"` or `"error"` otherwise (with an optional `errcode`). Its
+exit code is only a summary (`0` online, `2` protocol-level hub error, `1` offline/transport
+failure), so stdout is parsed first and the exit code is only used as a fallback.
+
+JSON fields are mapped to hub attributes: `addr[0]` → `Address`, the next distinct `addr` entry →
+`Failover`, `name` → `Name`, `desc` → `Description`, `email`, `website`, `encoding`, `soft.name` →
+`Software`, `users` → `Users`, `share` → `Shared`, `errcode` → `ErrCode`; keyprints (`kp`) are
+ignored. The `status` values below are mapped to the hublist `Status` attribute:
 
 | Ping result | Behaviour |
 |---|---|
-| `Status="Online"` | Live merge: every non-empty attribute returned by dcping overrides the aggregated hub; `Failover` added; `Status="Online"` |
-| `Status="Offline"` | `Status="Offline"`, hub kept with its metadata |
-| `Status="Error"` + `ErrCode="226"` (hub full) | Hub removed |
-| `Status="Error"` (other code, e.g. 220/222/230) | Live merge of the reported attributes, `Status="Error"` (kept, logged; retention only drops `Offline` hubs) |
+| no `status` (online) | Live merge: every non-empty attribute returned by dcping overrides the aggregated hub; `Failover` added; `Status="Online"` |
+| `"status": "offline"` | `Status="Offline"`, hub kept with its metadata |
+| `"status": "error"` + `"errcode": 226` (hub full) | Hub removed |
+| `"status": "error"` (other code, e.g. 220/222/230) | Live merge of the reported attributes, `Status="Error"` (kept, logged; retention only drops `Offline` hubs) |
 | Unreadable/empty output | `Status="Offline"`, hub kept |
 
 Each ping uses a unique nickname (`DCNF-Hublist-<4 hex>`) to avoid nick collisions.
@@ -184,8 +190,8 @@ Which attributes are used by the most-used DC clients:
 - FlyLinkDC: [windows/PublicHubsFrm.cpp#L53](https://github.com/pavel-pimenov/flylinkdc-r6xx/blob/92daa92a/windows/PublicHubsFrm.cpp#L53)
 
 AirDC++ and FlyLinkDC look attributes up by name and tolerate missing ones, which is why empty
-attributes are omitted from the output. `dcping`'s `hublist.Hub` has no `ASN` field, so `ASN` is
-never refreshed by ping results (it keeps its aggregated value).
+attributes are omitted from the output. `dcping` does not report `ASN`, so `ASN` is never refreshed
+by ping results (it keeps its aggregated value).
 
 ## Web frontend
 

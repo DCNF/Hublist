@@ -1,34 +1,30 @@
 """Adapter around the external ``dcping`` binary (https://github.com/DCNF/dcping).
 
-``dcping ping`` exit codes: ``0`` = online, ``2`` = the hub answered with an
-application error (``Status=Error`` with an ``ErrCode``, e.g. ``226``),
-``1`` = offline/transport/protocol failure or invalid usage. The XML line is
-parsed whenever present, independently of the exit code.
+``dcping ping --out=json`` prints one JSON object per address. Online hubs
+have no ``status`` field; failures carry ``"status": "offline"`` or
+``"status": "error"`` (with an optional ``errcode``). Exit codes are only a
+summary (``0`` all online, ``2`` hub protocol error, ``1`` offline/transport
+failure) and are kept as a fallback.
 """
 
 from __future__ import annotations
 
-import html
+import json
 import logging
-import re
 import secrets
 import subprocess
-import xml.etree.ElementTree as ET
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Final, Protocol
+from typing import Protocol
 
 from ..config import PING_HUBS, PING_NAME_PREFIX, PING_SHARE_BYTES, PING_SLOTS
 from ..domain import address as addr
 from ..domain.hub import Hub
 
-_HUB_TAG_RE: Final = re.compile(r"<Hub\b([^>]*)>")
-_ATTRIBUTE_RE: Final = re.compile(r'([A-Za-z_][A-Za-z0-9_.-]*)\s*=\s*"([^"]*)"')
-
 
 @dataclass(frozen=True, slots=True)
 class PingOutcome:
-    """Raw result of one ping: the returned ``<Hub>`` attributes, if any."""
+    """Raw result of one ping: the returned hub attributes, if any."""
 
     attributes: Mapping[str, str] | None
     returncode: int
@@ -38,32 +34,88 @@ class PingService(Protocol):
     def ping(self, hub: Hub, timeout: float) -> PingOutcome: ...
 
 
-def _parse_hub_attributes_fallback(text: str) -> dict[str, str] | None:
-    """Scan a ``<Hub ...>`` tag tolerantly (dcping repeats attributes such as KP)."""
-    match = _HUB_TAG_RE.search(text)
-    if match is None:
+def _load_json_object(text: str) -> Mapping[str, object] | None:
+    for candidate in (text, *text.splitlines()):
+        candidate = candidate.strip()
+        if not candidate.startswith("{"):
+            continue
+        try:
+            parsed = json.loads(candidate)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(parsed, dict):
+            return parsed
+    return None
+
+
+def _pick_failover(primary: str, candidates: list[str]) -> str:
+    for candidate in candidates:
+        if candidate == primary:
+            continue
+        if primary.startswith(candidate) or candidate.startswith(primary):
+            continue
+        return candidate
+    return ""
+
+
+def _as_text(payload: Mapping[str, object], key: str) -> str:
+    value = payload.get(key)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _as_number(payload: Mapping[str, object], key: str) -> int | None:
+    value = payload.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
+    return int(value)
+
+
+def _hub_attributes(payload: Mapping[str, object]) -> dict[str, str]:
+    """Map a dcping JSON object to hub list attribute names."""
     attributes: dict[str, str] = {}
-    for name, value in _ATTRIBUTE_RE.findall(match.group(1)):
-        attributes.setdefault(name, html.unescape(value))
-    return attributes or None
+    addresses = payload.get("addr")
+    if isinstance(addresses, list):
+        strings = [item.strip() for item in addresses if isinstance(item, str) and item.strip()]
+        if strings:
+            attributes["Address"] = strings[0]
+            failover = _pick_failover(strings[0], strings[1:])
+            if failover:
+                attributes["Failover"] = failover
+    for key, attribute in (
+        ("name", "Name"),
+        ("desc", "Description"),
+        ("email", "Email"),
+        ("website", "Website"),
+        ("encoding", "Encoding"),
+    ):
+        value = _as_text(payload, key)
+        if value:
+            attributes[attribute] = value
+    software = payload.get("soft")
+    if isinstance(software, Mapping):
+        name = _as_text(software, "name")
+        if name:
+            attributes["Software"] = name
+    users = _as_number(payload, "users")
+    if users is not None:
+        attributes["Users"] = str(users)
+    share = _as_number(payload, "share")
+    if share:
+        attributes["Shared"] = str(share)
+    errcode = _as_number(payload, "errcode")
+    if errcode:
+        attributes["ErrCode"] = str(errcode)
+    attributes["Status"] = _as_text(payload, "status") or "online"
+    return attributes
 
 
 def parse_ping_output(stdout: str) -> dict[str, str] | None:
-    text = stdout.strip()
-    if not text:
+    payload = _load_json_object(stdout.strip())
+    if payload is None:
         return None
-    try:
-        root = ET.fromstring(text)
-    except ET.ParseError:
-        # dcping repeats attributes when a hub returns several keyprints
-        # (``KP="..." KP="..."``), which is not well-formed XML.
-        return _parse_hub_attributes_fallback(text)
-    if root.tag == "Hub":
-        return dict(root.attrib)
-    for element in root.iter("Hub"):
-        return dict(element.attrib)
-    return None
+    if not any(key in payload for key in ("addr", "name", "status", "errcode")):
+        return None
+    return _hub_attributes(payload)
 
 
 @dataclass
@@ -78,7 +130,7 @@ class DcPingService:
             self.tool_path,
             "ping",
             hub.address,
-            "--out=xml-line",
+            "--out=json",
             f"--hubs={PING_HUBS}",
             f"--slots={PING_SLOTS}",
             f"--share={PING_SHARE_BYTES}",

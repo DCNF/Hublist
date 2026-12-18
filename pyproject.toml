@@ -35,7 +35,7 @@ select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "PTH", "S"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S314"]
 "hublist/infrastructure/sources.py" = ["S310"]  # URLs come from the configured source list (http/https)
-"hublist/infrastructure/dcping.py" = ["S603", "S607", "S314"]  # subprocess argv list + trust dcping XML output
+"hublist/infrastructure/dcping.py" = ["S603", "S607"]  # subprocess argv list with configured tool path
 "hublist/infrastructure/xml_codec.py" = ["S314"]  # Python 3.14 ElementTree blocks XXE and entity amplification
 
 [tool.mypy]
