@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: DCNF Hublist website
+    url: https://dcnf.github.io/Hublist/
+    about: Browse the published hub list and copy the hublist URLs for your DC client.
+  - name: Aggregator documentation
+    url: https://github.com/DCNF/Hublist#readme
+    about: How the aggregator works, how to run it, and how the published data is built.

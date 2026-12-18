@@ -1,0 +1,80 @@
+name: Bug Report
+description: Report a bug in the website, the aggregator or the data pipeline
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please give enough detail to reproduce the problem.
+        For a wrong or outdated hub entry, use the "Report a Hub Problem" form instead.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part is affected?
+      options:
+        - Website (dcnf.github.io/Hublist)
+        - Aggregator script (hublist.py)
+        - Data / XML output
+        - CI / automation (GitHub Actions)
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead
+      placeholder: When I ... I expected ... but ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (optional)
+      description: How can we reproduce the problem?
+      placeholder: |
+        1. Go to ...
+        2. Click on ...
+        3. See ...
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit (optional)
+      description: Output of `python3 hublist.py --version`, the site commit or the dcping version
+      placeholder: e.g. 2.0.0
+    validations:
+      required: false
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment (optional)
+      description: Browser and OS for website issues, Python/Go version for the script
+      placeholder: e.g. Firefox 140 on Linux, Python 3.14
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs (optional)
+      description: Relevant output; it is rendered as a code block, no need to add backticks
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this bug is not already reported
+          required: true

@@ -1,0 +1,70 @@
+name: Report a Hub Problem
+description: Report an incorrect, outdated or unwanted entry in the DCNF Hublist
+title: "[Hub report] "
+labels: ["hub"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for a hub already listed in the DCNF Hublist: wrong information, moved or offline hub,
+        duplicate entry, removal request, ...
+
+        Hubs are verified automatically with [`dcping`](https://github.com/DCNF/dcping); entries that stay
+        offline are removed by the retention policy, but a report helps to fix the list faster.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong with this hub?
+      options:
+        - Incorrect information (name, description, encoding, country, ...)
+        - Hub is offline, moved or has a new address
+        - Duplicate entry
+        - Request removal
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: address
+    attributes:
+      label: Hub address
+      description: The address of the hub as shown in the hub list (or in your DC client)
+      placeholder: e.g. dchub://hub.example.com:411
+    validations:
+      required: true
+
+  - type: input
+    id: name
+    attributes:
+      label: Hub name (optional)
+      description: The hub name currently shown in the list
+      placeholder: e.g. My Awesome Hub
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: What is wrong, and what should it be instead?
+      placeholder: e.g. The hub moved to adcs://new.example.com:9111; the old address is dead since ...
+    validations:
+      required: true
+
+  - type: input
+    id: evidence
+    attributes:
+      label: Evidence or link (optional)
+      description: Link to the hub page, a hublist, a screenshot... anything that helps the review
+      placeholder: https://...
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched the existing issues and this report is not a duplicate
+          required: true
