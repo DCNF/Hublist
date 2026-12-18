@@ -3,4 +3,10 @@
 	<Hub Address="dchub://megahub.dchub.net:411" Encoding="CP1252" Name="i.n.t.e.r.n.a.t.i.o.n.a.l®" Description="International DC++" />
 	<Hub Address="dchub://dchublist.biz:420" Encoding="CP1251" Name="Support Dchublist" Description="Support Dchublist.biz" />
 	<Hub Address="adcs://adc.fortu.io:4884" Encoding="UTF-8" Name="ADC.FoRTu.io" Description="(╯°□°)╯ ༼ つ ◕_◕ ༽つ" />
+	<Hub Address="dchub://bounceheaven.ddns.net:411" Encoding="UTF-8" Name="Bounce Heaven Hub" Description="Welcome to the Bounce Heaven Music Hub!" />
+	<Hub Address="adc://quadrinhos.dedyn.io:6000" Encoding="UTF-8" Name="Quadrinhos" Description="hub em busca de uma finalidade" />
+	<Hub Address="adc://quadrinhos.dedyn.io:6002" Encoding="UTF-8" Name="Quadrinhos" Description="hub em busca de uma finalidade" />
+	<Hub Address="adcs://quadrinhos.dedyn.io:6003" Encoding="UTF-8" Name="Quadrinhos" Description="hub em busca de uma finalidade" />
+	<Hub Address="nmdcs://thistledown.sublevels.net:411" Encoding="CP1252" Name="sublevels cybernetic imperium // thistledown" Description="hub with experimental services" Failover="dchub://thistledown.sublevels.net:411" />
+	<Hub Address="nmdcs://bigbuds.servebeer.com:1069" Encoding="UTF-8" Name="(OFFGRID)(SOLAR POWERD HUB) Android APP" Description="Android-DC++ APP" />
 </Hubs>

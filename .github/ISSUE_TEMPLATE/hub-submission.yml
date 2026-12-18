@@ -1,7 +1,7 @@
 name: Submit a Hub
 description: Add a new hub to the DCNF Hublist
 title: "[Hub] "
-labels: ["hub-submission"]
+labels: ["hub"]
 body:
   - type: input
     id: nick
