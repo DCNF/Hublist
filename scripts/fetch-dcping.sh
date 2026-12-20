@@ -51,6 +51,7 @@ if [ ! -f "${tmp}/dcping" ]; then
   echo "archive does not contain a dcping binary" >&2
   exit 1
 fi
+mkdir -p "$(dirname "${OUT}")"
 install -m 0755 "${tmp}/dcping" "${OUT}"
 echo "Installed ${VERSION} to ${OUT}"
 "${OUT}" version
